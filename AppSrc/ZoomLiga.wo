@@ -8,6 +8,16 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
 
+//Añadidos en Sprint 2 para parte 3.2
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use ZoomEquipo.wo
+
+//Añadidos en el sprint 2 para hacer la parte 3.1.
+Use cWebButton.pkg
+Use SelectEquipo.wo
+
+Use cequipoDataDictionary.dd
 Use cligaDataDictionary.dd
 
 Object oZoomLiga is a cWebView
@@ -21,6 +31,11 @@ Object oZoomLiga is a cWebView
 
     Object oliga_DD is a cligaDataDictionary
     End_Object 
+    
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+        Set Constrain_File to liga.File_Number
+    End_Object
 
     Set Main_DD To oliga_DD
     Set Server  To oliga_DD
@@ -69,7 +84,57 @@ Object oZoomLiga is a cWebView
             Set peLabelPosition to lpTop
             Set psLabel to "EquiposMax"
         End_Object 
+        
+        
+        // Sprint 2 - Tarea 3.2 (From parent -> Lista de equipos en ZoomLiga):
+        // Ponemos Set Server to oequipo_DD (con Constrain_File a liga) y la lista carga
+        // automáticamente solo los equipos de la liga activa sin salir de la vista.
+        Object oEquiposList is a cWebList
+            Set Server to oequipo_DD
+            Set piColumnSpan to 12
+            Set piColumnIndex to 0
+            Set psCSSClass to "MobileList"
+            Set pbFillHeight to True
+            Set pbShowHeader to True
+            Set pbServerOnRowClick to True
+
+            WebRegisterPath ntNavigateForward oZoomEquipo
+
+            Object oequipoID is a cWebColumn
+                Entry_Item equipo.ID
+                Set psCaption to "ID"
+                Set piWidth to 60
+            End_Object
+
+            Object oequipoNombre is a cWebColumn
+                Entry_Item equipo.Nombre
+                Set psCaption to "Equipo"
+                Set piWidth to 300
+            End_Object
+
+            Procedure OnRowClick String sRowId
+                Send NavigatePath
+            End_Procedure
+        End_Object
+        
     End_Object 
+    
+    
+    
+//    Object oBtnEquipos is a cWebButton
+//            Set psCaption to "Ver Equipos"
+//            Set piColumnSpan to 4
+//            Set piColumnIndex to 0
+
+            // Sprint 2 - Tarea 3.1 (From parent -> ZoomLiga a SelectEquipo):
+            // El botón actúa como InvokingObject y envía el contexto de oliga_DD (Main_DD)
+            // para que SelectEquipo filtre los equipos de esta liga.
+//            WebRegisterPath ntNavigateForward oSelectEquipo
+
+//            Procedure OnClick
+//                Send NavigatePath
+//            End_Procedure
+//    End_Object
 
     Object oActionGroup is a cWebMenuGroup
 
@@ -129,6 +194,7 @@ Object oZoomLiga is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
+        WebSet pbRender of oEquiposList to bHasRecord  //añadido en Sprint 2 para punto 3
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
