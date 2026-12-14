@@ -16,6 +16,32 @@ Class cligaDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        Set Key_Field_State Field liga.ID to True
+        Set Field_Option Field liga.ID DD_REQUIRED to True
+
+        Set Field_Option Field liga.Equipos DD_DISPLAYONLY to True
+
+    End_Procedure
+    
+    Function Validate_Save Returns Integer
+      Integer iRetVal
+      Forward Get Validate_Save to iRetVal
+          If (iRetVal) Function_Return iRetVal
+
+          If (liga.Equipos > liga.EquiposMax) Begin
+             Error DFERR_OPERATOR "No se pueden añadir más equipos: la liga ya ha alcanzado el máximo permitido."
+             Function_Return 1
+          End
+    End_Function
+    
+    Procedure Update
+        Forward Send Update
+        Add 1 to liga.Equipos
+    End_Procedure
+
+    Procedure Backout
+        Forward Send Backout
+        Subtract 1 from liga.Equipos
     End_Procedure
 
 End_Class
