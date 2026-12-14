@@ -10,6 +10,7 @@ Use cWebForm.pkg
 Use cWebButton.pkg  //Añadido Sprint 2 - 4.
 Use SelectEquipo.wo
 Use SelectPosicion.wo //Añadido Sprint 2 - 4. 
+Use cWebCombo.pkg //Añadido Sprint 4
 
 
 Use cligaDataDictionary.dd
@@ -48,7 +49,43 @@ Object oZoomJugador is a cWebView
 
     Object oWebMainPanel is a cWebPanel
         Set piColumnCount to 12
+
+        Object oBtnPosiciones is a cWebButton
+            Set psCaption to "Posiciones de los Jugadores"
+            Set piColumnSpan to 4
+            Set piColumnIndex to 4
+
+            WebRegisterPath ntNavigateForwardCustom oSelectPosicion
+
+            Procedure OnClick
+                Send NavigatePath
+            End_Procedure
+        End_Object
         WebSetResponsive piColumnCount rmMobile to 4
+
+        Object ojugadorNombre is a cWebForm
+            Entry_Item jugador.Nombre
+            Set piColumnSpan to 3
+            Set piColumnIndex to 0
+            Set peLabelPosition to lpTop
+            Set psLabel to "Nombre"
+        End_Object 
+
+        Object ojugadorApellido is a cWebForm
+            Entry_Item jugador.Apellido
+            Set piColumnSpan to 3
+            Set piColumnIndex to 4
+            Set peLabelPosition to lpTop
+            Set psLabel to "Apellido"
+        End_Object 
+
+        Object ojugadorNacionalidad is a cWebCombo
+            Entry_Item jugador.Nacionalidad
+            Set piColumnSpan to 3
+            Set piColumnIndex to 8
+            Set peLabelPosition to lpTop
+            Set psLabel to "Nacionalidad"
+        End_Object 
 
         Object ojugadorID is a cWebForm
             Entry_Item jugador.ID
@@ -58,34 +95,10 @@ Object oZoomJugador is a cWebView
             Set psLabel to "ID"
         End_Object 
 
-        Object ojugadorNombre is a cWebForm
-            Entry_Item jugador.Nombre
-            Set piColumnSpan to 12
-            Set piColumnIndex to 0
-            Set peLabelPosition to lpTop
-            Set psLabel to "Nombre"
-        End_Object 
-
-        Object ojugadorApellido is a cWebForm
-            Entry_Item jugador.Apellido
-            Set piColumnSpan to 12
-            Set piColumnIndex to 0
-            Set peLabelPosition to lpTop
-            Set psLabel to "Apellido"
-        End_Object 
-
-        Object ojugadorNacionalidad is a cWebForm
-            Entry_Item jugador.Nacionalidad
-            Set piColumnSpan to 10
-            Set piColumnIndex to 0
-            Set peLabelPosition to lpTop
-            Set psLabel to "Nacionalidad"
-        End_Object 
-
         Object oequipoID is a cWebForm
             Entry_Item equipo.ID
             Set piColumnSpan to 3
-            Set piColumnIndex to 0
+            Set piColumnIndex to 4
             Set peLabelPosition to lpTop
             Set psLabel to "EquipoID"
             Set pbPromptButton to True
@@ -102,18 +115,6 @@ Object oZoomJugador is a cWebView
             // Botón que lleve desde un jugador al select posiciones.
             // No hay relación entre ellos, simplemente lleva hacia la vista de Select Posiciones pero no tiene 
             // relación ni padre-hijo ni hijo-padre.
-        
-        Object oBtnPosiciones is a cWebButton
-            Set psCaption to "Posiciones de los Jugadores"
-            Set piColumnSpan to 4
-            Set piColumnIndex to 0
-
-            WebRegisterPath ntNavigateForwardCustom oSelectPosicion
-
-            Procedure OnClick
-                Send NavigatePath
-            End_Procedure
-        End_Object
     End_Object 
 
     Object oActionGroup is a cWebMenuGroup

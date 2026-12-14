@@ -67,7 +67,6 @@ Object oSelectEquipo is a cWebView
             Set psBtnCssClass to "WebButtonIcon WebIcon_Info"
             Set peAlign to alignRight
 
-// ToDo: Fill in the from-main Zoom view object name for navigate forward
             WebRegisterPath ntNavigateForward oZoomEquipo
 
             Procedure OnClick
@@ -80,8 +79,7 @@ Object oSelectEquipo is a cWebView
 
         End_Object 
 
-// ToDo: Fill in the from-parent child Select view object name for navigate forward
-//        WebRegisterPath ntNavigateForward oSelectView
+        WebRegisterPath ntNavigateForward oZoomEquipo
 
         Procedure OnRowClick String sRowId
             tWebNavigateData NavigateData
@@ -102,7 +100,6 @@ Object oSelectEquipo is a cWebView
                     Case Break
 
                 Case Else // must be nfUndefined
-// ToDo: Fill in the from-parent child Select view object name for navigate forward
                     Send NavigateForward of oZoomEquipo Self
 
             Case End
