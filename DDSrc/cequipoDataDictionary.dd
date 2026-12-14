@@ -21,6 +21,19 @@ Class cequipoDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        Set Key_Field_State Field equipo.ID to True
+        Set Field_Option Field equipo.ID DD_REQUIRED to True
+
+    End_Procedure
+    
+       Procedure Update
+       Forward Send Update
+       Add 1 to liga.Equipos
+    End_Procedure
+
+    Procedure Backout
+        Forward Send Backout
+        Subtract 1 from liga.Equipos
     End_Procedure
 
 End_Class
