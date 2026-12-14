@@ -58,6 +58,8 @@ Object oDashboard is a cWebView
             
             Set psCSSClass to "TilesGroup"
     
+            
+    
     
         End_Object
         Object oTileEntrenador is a cWebHtmlBox
@@ -122,7 +124,7 @@ Object oDashboard is a cWebView
                 Set psCSSClass to "Tile LightAlternate"
                 Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Liga</div><div class="Tile_Subtitle"></div></div>'
         
-          WebRegisterPath ntNavigateForwardCustom oSelectEntrenador
+          WebRegisterPath ntNavigateForwardCustom oSelectLiga
 
           Procedure OnClick String sId String sParam
              Send NavigatePath
