@@ -7,8 +7,14 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
 
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
 Use cposicionDataDictionary.dd
+Use cjugadorDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
 
 Object oZoomPosicion is a cWebView
     Set piColumnCount to 12
@@ -19,11 +25,28 @@ Object oZoomPosicion is a cWebView
     Set Verify_Save_Msg to 0
     Set piMaxWidth to 1024
 
+    Object oliga_DD is a cligaDataDictionary
+    End_Object
+
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+    End_Object
+
+    Object ojugador_DD is a cjugadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
     Object oposicion_DD is a cposicionDataDictionary
     End_Object 
 
-    Set Main_DD To oposicion_DD
-    Set Server  To oposicion_DD
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to oposicion_DD
+        Set DDO_Server to ojugador_DD
+        Set Constrain_File to posicion.File_Number
+    End_Object
+
+    Set Main_DD to oposicion_DD
+    Set Server  to oposicion_DD
 
 
     Object oWebMainPanel is a cWebPanel
@@ -41,10 +64,36 @@ Object oZoomPosicion is a cWebView
         Object oposicionNombre is a cWebForm
             Entry_Item posicion.Nombre
             Set piColumnSpan to 10
-            Set piColumnIndex to 0
+            Set piColumnIndex to 2
             Set peLabelPosition to lpTop
             Set psLabel to "Nombre"
         End_Object 
+
+        Object oJugadoresPosicionList is a cWebList
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 12
+            Set piColumnIndex to 0
+            Set piHeight to 250
+            Set pbShowHeader to True
+
+            Object ojugadorNombre is a cWebColumn
+                Entry_Item jugador.Nombre
+                Set psCaption to "Nombre"
+                Set piWidth to 250
+            End_Object
+
+            Object ojugadorApellido is a cWebColumn
+                Entry_Item jugador.Apellido
+                Set psCaption to "Apellido"
+                Set piWidth to 250
+            End_Object
+
+            Object oequipoNombre is a cWebColumn
+                Entry_Item equipo.Nombre
+                Set psCaption to "Equipo"
+                Set piWidth to 250
+            End_Object
+        End_Object
     End_Object 
 
     Object oActionGroup is a cWebMenuGroup
@@ -145,6 +194,7 @@ Object oZoomPosicion is a cWebView
         Case End
 
         Send SetActionButtons
+        Send RefreshListFromDD of oJugadoresPosicionList
 
     End_Procedure
 

@@ -9,7 +9,11 @@ Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebButton.pkg  //Añadido Sprint 2 - 4.
 Use SelectEquipo.wo
-Use SelectPosicion.wo //Añadido Sprint 2 - 4. 
+Use SelectPosicion.wo //Añadido Sprint 2 - 4.
+Use cWebList.pkg //Añadido Sprint 5
+Use cWebColumn.pkg //añadido Sprint 5
+Use SelectJugadorPosicion.wo //Añadido Sprint 5
+Use cjugadorposicionDataDictionary.dd //Añadido Sprint 5 
 Use cWebCombo.pkg //Añadido Sprint 4
 
 
@@ -28,11 +32,11 @@ Object oZoomJugador is a cWebView
     Set Verify_Save_Msg to 0
     Set piMaxWidth to 1024
 
-    Object oliga_DD is a cligaDataDictionary
+   Object oliga_DD is a cligaDataDictionary
     End_Object 
 
     Object oequipo_DD is a cequipoDataDictionary
-        Set DDO_Server To oliga_DD
+        Set DDO_Server to oliga_DD
     End_Object 
     
     Object oposicion_DD is a cposicionDataDictionary
@@ -40,27 +44,20 @@ Object oZoomJugador is a cWebView
 
     Object ojugador_DD is a cjugadorDataDictionary
         Set DDO_Server to oequipo_DD
-        Set DDO_Server to oposicion_DD
     End_Object 
+
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        Set Constrain_File to jugador.File_Number
+    End_Object
 
     Set Main_DD To ojugador_DD
     Set Server  To ojugador_DD
 
 
-    Object oWebMainPanel is a cWebPanel
+  Object oWebMainPanel is a cWebPanel
         Set piColumnCount to 12
-
-        Object oBtnPosiciones is a cWebButton
-            Set psCaption to "Posiciones de los Jugadores"
-            Set piColumnSpan to 4
-            Set piColumnIndex to 4
-
-            WebRegisterPath ntNavigateForwardCustom oSelectPosicion
-
-            Procedure OnClick
-                Send NavigatePath
-            End_Procedure
-        End_Object
         WebSetResponsive piColumnCount rmMobile to 4
 
         Object ojugadorNombre is a cWebForm
@@ -104,19 +101,42 @@ Object oZoomJugador is a cWebView
             Set pbPromptButton to True
 
             WebRegisterPath ntNavigateForward oSelectEquipo
-            //Sprint2- Tarea 2: Descomentamos esta línea y le ponemos el path a oSelect Equipo para que sea el padre. 
 
             Procedure OnPrompt
                 Send NavigatePath
             End_Procedure
         End_Object 
-        
-        // Sprint 2 - Tarea 4 (Undefined -> ZoomJugador a SelectPosicion):
-            // Botón que lleve desde un jugador al select posiciones.
-            // No hay relación entre ellos, simplemente lleva hacia la vista de Select Posiciones pero no tiene 
-            // relación ni padre-hijo ni hijo-padre.
-    End_Object 
 
+        // Sprint 5: Botón para navegar a SelectJugadorPosicion
+        Object oBtnEditarPosiciones is a cWebButton
+            Set psCaption to "Editar Posiciones"
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+
+            WebRegisterPath ntNavigateForward oSelectJugadorPosicion
+
+            Procedure OnClick
+                Send NavigatePath
+            End_Procedure
+        End_Object
+
+        // Sprint 5: Lista con las posiciones asignadas a este jugador
+        Object oPosicionesJugadorList is a cWebList
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 12
+            Set piColumnIndex to 0
+            Set piHeight to 200
+            Set pbShowHeader to True
+
+            Object oposicionNombre is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posiciones del jugador"
+                Set piWidth to 300
+            End_Object
+        End_Object
+
+  End_Object
+  
     Object oActionGroup is a cWebMenuGroup
 
         Object oSaveBtn is a cWebMenuItem
@@ -169,6 +189,7 @@ Object oZoomJugador is a cWebView
         Get Server to hoDD
         Get GetNavigateData to NavigateData
         Get HasRecord of hoDD to bHasRecord
+        WebSet pbEnabled of oBtnEditarPosiciones to bHasRecord
 
         // let's hide all buttons and then Show the ones we want
         WebSet pbRender of oEditBtn to False
@@ -191,7 +212,7 @@ Object oZoomJugador is a cWebView
         Send NavigateClose Self
     End_Procedure
 
-    // this will close the view after a delete
+    //Cerrar la ventana después de borrar
     Procedure OnViewDeleted Handle hoDDO
         Send NavigateClose Self
     End_Procedure
@@ -216,6 +237,11 @@ Object oZoomJugador is a cWebView
 
         Send SetActionButtons
 
+    End_Procedure
+    
+    Procedure OnNavigateBack Integer hoInvokingView Integer hoInvokingObject
+     Forward Send OnNavigateBack hoInvokingView hoInvokingObject
+     Send RefreshListFromDD of oPosicionesJugadorList
     End_Procedure
 
 End_Object 
