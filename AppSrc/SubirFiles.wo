@@ -1,0 +1,212 @@
+﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\SubirFiles.wo
+// SubirFiles (Sprint 6)
+//
+
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebLabel.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+Use Seq_Chnl.pkg
+
+Object oSubirFiles is a cWebView
+    Set piColumnCount to 12
+    Set psCaption to "Subir PDF"
+    Set piMaxWidth to 1024
+    Property Integer piTempSeq 0
+
+    // Deja solo el nombre de archivo
+    Function SoloNombreArchivo String sRuta Returns String
+        Integer iPos
+        String sNombre
+
+        Move (Trim(sRuta)) to sNombre
+        Repeat
+            Move (Pos("\", sNombre)) to iPos
+            If (iPos > 0) Begin
+                Move (Mid(sNombre, Length(sNombre) - iPos, iPos + 1)) to sNombre
+            End
+        Until (iPos = 0)
+
+        Repeat
+            Move (Pos("/", sNombre)) to iPos
+            If (iPos > 0) Begin
+                Move (Mid(sNombre, Length(sNombre) - iPos, iPos + 1)) to sNombre
+            End
+        Until (iPos = 0)
+
+        Function_Return sNombre
+    End_Function
+
+   // Valida extension .pdf y MIME
+ Function ValidarYConstruirRuta String sFileName String sMime String sCarpeta Returns String
+     String sNombre sMimeClean sHome sTempRuta
+     Boolean bExiste
+     Integer iIdx
+
+     Get SoloNombreArchivo sFileName to sNombre
+     Move (Lowercase(Trim(sMime))) to sMimeClean
+
+     Get psHome of (phoWorkspace(ghoApplication)) to sHome
+     Move (Trim(sHome)) to sHome
+     If (Right(sHome, 1) <> "\") Begin
+         Move (sHome + "\") to sHome
+     End
+
+     // Si el archivo no es válido, se sube a un .tmp único para evitar el error 999
+     // y se elimina en ProcesarFinSubida
+     If (Length(sNombre) < 5 or Lowercase(Right(sNombre, 4)) <> ".pdf" or (sMimeClean <> "" and sMimeClean <> "application/pdf")) Begin
+         Get piTempSeq to iIdx
+         Repeat
+             Increment iIdx
+             Move (sHome + sCarpeta + "\__tmp_rechazado_" + Trim(String(iIdx)) + ".tmp") to sTempRuta
+             File_Exist sTempRuta bExiste
+         Until (not(bExiste))
+         Set piTempSeq to iIdx
+         Function_Return sTempRuta
+     End
+
+     Function_Return (sHome + sCarpeta + "\" + sNombre)
+ End_Function
+ 
+ // Verifica que el archivo sea PDF
+    Function EsPdfReal String sRuta Returns Boolean
+        Integer iCh
+        String sCabecera
+
+        Move "" to sCabecera
+        Get Seq_New_Channel to iCh
+        If (iCh = DF_SEQ_CHANNEL_NOT_AVAILABLE) Begin
+            Function_Return False
+        End
+
+        Direct_Input channel iCh ("binary:" + sRuta)
+        If (not(SeqEof)) Begin
+            Read_Block channel iCh sCabecera 5
+        End
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+
+        Function_Return (sCabecera = "%PDF-")
+    End_Function
+
+ Procedure ProcesarFinSubida String sFileName String sLocalPath String sCarpeta
+     Boolean bEsPdf
+     String sNombre
+
+     If (Trim(sLocalPath) = "") Begin
+         Procedure_Return
+     End
+
+     // Archivos rechazados antes de guardar: se borran y sale un aviso
+     If (Lowercase(sLocalPath) contains "\__tmp_rechazado_") Begin
+         EraseFile sLocalPath
+         Get SoloNombreArchivo sFileName to sNombre
+         If (Length(sNombre) < 5 or Lowercase(Right(sNombre, 4)) <> ".pdf") Begin
+             Send ShowInfoBox "Solo se permiten archivos con extensión .pdf." "Archivo no válido"
+         End
+         Else Begin
+             Send ShowInfoBox "El tipo de archivo no corresponde a un PDF válido." "Archivo no válido"
+         End
+         Procedure_Return
+     End
+
+     Get EsPdfReal sLocalPath to bEsPdf
+     If (bEsPdf) Begin
+         Send ShowInfoBox ("PDF guardado correctamente en la carpeta '" + sCarpeta + "': " + sFileName) "Subida completada"
+     End
+     Else Begin
+         EraseFile sLocalPath
+         Send ShowInfoBox "El contenido del archivo no es un PDF válido y se ha eliminado." "Archivo rechazado"
+     End
+ End_Procedure
+
+   // Helper drag & drop para la carpeta 'blanco'
+    Object oDropBlanco is a cWebDragDropFileHelper
+    // Set psAccept to ".pdf"
+
+     Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+         String sRuta
+         Get ValidarYConstruirRuta of oSubirFiles sFileName sMime "blanco" to sRuta
+         Function_Return sRuta
+     End_Function
+
+     Procedure OnFileFinished String sFileName String sLocalPath
+         Send ProcesarFinSubida of oSubirFiles sFileName sLocalPath "blanco"
+     End_Procedure
+     End_Object
+    
+ // Helper drag & drop para la carpeta 'negro'
+    Object oDropNegro is a cWebDragDropFileHelper
+    // Set psAccept to ".pdf"
+
+     Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+         String sRuta
+         Get ValidarYConstruirRuta of oSubirFiles sFileName sMime "negro" to sRuta
+         Function_Return sRuta
+     End_Function
+
+     Procedure OnFileFinished String sFileName String sLocalPath
+         Send ProcesarFinSubida of oSubirFiles sFileName sLocalPath "negro"
+     End_Procedure
+    End_Object
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+
+        // Botón para subir PDFs a la carpeta 'blanco'
+        Object oBtnSubirBlanco is a cWebFileUploadButton
+            Set psCaption to "Subir PDF a blanco"
+      //      Set psAccept to ".pdf"
+            Set piColumnIndex to 0
+            Set piColumnSpan to 4
+
+            Function OnFileUpload String sFileName Integer iBytes String sMime Returns String
+                String sRuta
+                Get ValidarYConstruirRuta of oSubirFiles sFileName sMime "blanco" to sRuta
+                Function_Return sRuta
+            End_Function
+
+            Procedure OnFileFinished String sFileName String sLocalPath
+                Send ProcesarFinSubida of oSubirFiles sFileName sLocalPath "blanco"
+            End_Procedure
+        End_Object
+
+        // Zona drag & drop: carpeta 'blanco'
+        Object oGrupoBlanco is a cWebGroup
+            Set psCaption to "Carpeta blanco (arrastra aquí)"
+            Set piColumnIndex to 0
+            Set piColumnSpan to 6
+            Set piColumnCount to 12
+            Set piMinHeight to 180
+
+            Object oLblBlanco is a cWebLabel
+                Set psCaption to "Arrastra y suelta archivos PDF aquí para guardarlos en la carpeta 'blanco'."
+                Set piColumnIndex to 0
+                Set piColumnSpan to 12
+            End_Object
+        End_Object
+
+        // Zona drag & drop: carpeta negro
+        Object oGrupoNegro is a cWebGroup
+            Set psCaption to "Carpeta negro (arrastra aquí)"
+            Set piColumnIndex to 6
+            Set piColumnSpan to 6
+            Set piColumnCount to 12
+            Set piMinHeight to 180
+
+            Object oLblNegro is a cWebLabel
+                Set psCaption to "Arrastra y suelta archivos PDF aquí para guardarlos en la carpeta 'negro'."
+                Set piColumnIndex to 0
+                Set piColumnSpan to 12
+            End_Object
+        End_Object
+    End_Object
+
+   Procedure OnLoad
+        Send RegisterDropTarget of oDropBlanco oGrupoBlanco C_WebDropOnControl
+        Send RegisterDropTarget of oDropNegro oGrupoNegro C_WebDropOnControl
+   End_Procedure
+
+End_Object
