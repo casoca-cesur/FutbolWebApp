@@ -15,6 +15,7 @@ Use SelectJugador.wo
 Use SelectPosicion.wo
 Use SelectEquipo.wo
 Use SelectLiga.wo
+Use SubirFiles.wo
 
 Object oDashboard is a cWebView
 
@@ -118,11 +119,25 @@ Object oDashboard is a cWebView
         
         Object oTileLiga is a cWebHtmlBox
              Set pbServerOnClick to True
-                Set piColumnSpan to 12
+                Set piColumnSpan to 6
                 Set psCSSClass to "Tile LightAlternate"
                 Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Liga</div><div class="Tile_Subtitle"></div></div>'
         
           WebRegisterPath ntNavigateForwardCustom oSelectLiga
+
+          Procedure OnClick String sId String sParam
+             Send NavigatePath
+          End_Procedure
+        End_Object
+
+        Object oTileSubirFiles is a cWebHtmlBox
+            Set pbServerOnClick to True
+                Set piColumnSpan to 6
+                Set piColumnIndex to 6
+                Set psCSSClass to "Tile LightAlternate"
+                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Subir PDFs</div><div class="Tile_Subtitle"></div></div>'
+
+          WebRegisterPath ntNavigateForwardCustom oSubirFiles
 
           Procedure OnClick String sId String sParam
              Send NavigatePath
